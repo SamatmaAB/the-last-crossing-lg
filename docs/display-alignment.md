@@ -1,0 +1,32 @@
+# Panoramic alignment and the bridge choice
+
+## Upgrade from the initial split
+
+The game originally used SDK eb1f3bf. The current [runtime lock](../sdk.lock.json) pins 5b58aa9. Run npm run sdk:check, then npm run build:godot before starting a fresh session. Use the same export and host for all panels. The installer now also supplies scripts/desktop-layout.mjs. No network schema or save conversion is required.
+
+## Display behavior
+
+The old keyboard launcher let each view infer a world width from its own browser size. A wide centre window and narrow outer window could both include the same torch. All five cameras now use one configured width, height and screen count. A window resize changes the fitted canvas. The projection keeps its horizontal edges fixed even when render resolution rounds to odd pixel counts. In first person both frustum size and offset still scale with the near plane.
+
+Windows keyboard mode uses an isolated Chrome profile, reads the primary work area and gives each window an equal rectangle. The SDK helper measures the frame around the app content and clips the extra border. With 1920 × 1008 usable pixels, five views fit at 384 × 1008. Use Alt+F4 for individual windows, or append --windowed for standard frame controls. On other platforms use the framed layout. If Windows blocks the helper or placement is overridden, use the framed option and align the windows manually.
+
+All displays draw the same menu and status gradients. Only the middle panel draws text, buttons, health, reticle and objectives. This prevents a dark rectangle ending at a join. The master continues to own input and the campaign.
+
+## Bridge progression
+
+When the last guard is removed, stage 1 with an empty talent means a decision is pending. The authoritative simulation stops movement and freezes movable objects. Snapshots continue. The objective remains Choose a blessing through a display reload or pause and resume. Choose Fury with 1 or Grace with 2. The choice opens the collision gate and its visual counterpart. Shrine retries keep the selected talent. A full restart clears it.
+
+## Regression checks
+
+- The projection suite tests the camera rays for 390, 398, 450, 368 and 306 pixel buffers, including a shorter fourth view. Repeat for near distances 1 and 0.065.
+- The five-window Chrome test checks a common projected landmark across unequal browser widths. It restores the requested size before the campaign test.
+- Run the [campaign procedure](split-verification.md). The driver holds movement during the decision and checks that the player stays put before selecting Fury. The engine test also pauses, resumes and checks that Grace cannot overwrite an existing choice.
+- For a manual check, stop at a torch touching a seam, switch views and resize one framed panel. A stationary object can span two displays but should not repeat. Bars, physical bezels and time skew between moving views are distinct from camera overlap.
+
+## Verification on the updated build
+
+The automated five-display test ran in Chrome 159 with hardware rendering. The test changed each browser viewport to a different size, checked the projected landmark across all four joins and restored the 270 × 480 backing buffers. It verified the choice while holding movement, rejoined a first-person block, switched all views back, reached victory with 500 renown and started a fresh campaign. The controller disconnect, display reconnect, suspension and new session checks passed.
+
+One combat reload took 11.50 seconds. One reconnect poll took 172 milliseconds. In a short sample the fourth display reported 15 FPS while the other displays reported 31 to 36. A benchmark window was interrupted. The results describe functional behavior in one run with simulated disruption. Timing skew remains possible during motion.
+
+The Windows helper calculated 384 × 1008 for a work area of 1920 × 1008. A separate check positioned and clipped five offscreen test windows at 384 × 620 without gaps. Final placement on a visible Chrome desktop was not exercised during this check.

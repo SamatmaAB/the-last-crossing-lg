@@ -127,7 +127,7 @@ func present(info: Dictionary, preset: String) -> void:
 			item.visible = quality != "low"
 		sun.shadow_enabled = quality == "high"
 		get_viewport().mesh_lod_threshold = 3.5 if quality == "low" else (1.0 if quality == "high" else 2.0)
-	gates[0].position.y = 4.8 if info.stage >= 1 else -.9
+	gates[0].position.y = 4.8 if info.stage >= 1 and info.talent != "" else -.9
 	gates[1].position.y = 4.8 if info.stage == 3 else -.9
 	ground.set_shader_parameter("clock",info.time)
 	motes.set_shader_parameter("clock",info.time)

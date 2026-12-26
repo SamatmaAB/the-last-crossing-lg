@@ -52,8 +52,8 @@ The last three keys are browser controls. In the Godot editor use the game contr
 | Milestone | What to do | Result |
 | --- | --- | --- |
 | Lookout | Begin and move east. The sword starts facing toward the first crate | The courtyard encounter starts |
-| Courtyard | Break or push the small crates. Pass on either side of the large central obstacle. Defeat the scout and shield guard | 100 renown per guard. The first gate opens and the blessing becomes available |
-| Blessing | Use 1 for Fury or 2 for Grace. The first accepted choice stays in effect for this run | Fury multiplies attack damage by 1.3. Grace shortens stamina recovery time and reduces dodge cost |
+| Courtyard | Break or push the small crates. Pass on either side of the large central obstacle. Defeat the scout and shield guard | 100 renown per guard. Movement pauses for the blessing. The gate stays closed until you choose |
+| Blessing | Use 1 for Fury or 2 for Grace. Choosing a blessing opens the gate. The first accepted choice stays in effect for this run | Fury multiplies attack damage by 1.3. Grace shortens stamina recovery time and reduces dodge cost |
 | Shrine | Cross the shrine after clearing the courtyard. You need no interaction key | Health and stamina refill, one flask is available, and a retry point is saved in memory |
 | Bridge | Keep moving east. There is less space to sidestep here | The captain appears and the objective changes |
 | Captain | Move out of the sweep or time a guard. At half health wait out the brief roar, then watch for a spin followed by a faster lunge | The captain awards 300 renown and the east gate opens |
@@ -101,12 +101,12 @@ For five windows use the following command instead.
 npm.cmd run launch:lg -- 5 --keyboard
 ~~~
 
-The launcher starts Express, a headless Chrome master using its own temporary profile, and the requested number of Chrome app windows. It sets the screen count and relay-only mode itself. No separate controller window is expected. The master simulates the campaign but skips 3D drawing and skeleton posing. Keep the launcher alive. Its process owns the game server and the background master.
+The launcher starts Express, a headless Chrome master using its own temporary profile, and the requested number of Chrome app windows. It sets the screen count and common tile geometry. No separate controller window is expected. The master simulates the campaign but skips 3D drawing and skeleton posing. Keep the launcher alive. Its process owns the game server and the background master.
 
-1. Wait until every panel has the game title and its own number. During startup a generic Godot title can appear.
-2. Arrange 1 at the left edge, 2 to its right and so on. Chrome can reuse positions and stack windows. Use each title's number. Do not assume window creation order matches their order in the taskbar.
-3. Give all panels equal content dimensions, browser zoom and OS scaling. Avoid maximising just one. The keyboard launcher fits the window content, so one panel at a different shape changes its projection.
-4. If the requested spacing is unsuitable, set `$env:PANEL_WIDTH` before the next launch. The default keyboard layout divides 1280 logical pixels by the count and accounts for window borders. A usable width of 1280 gives approximately 426 per panel for three, or 256 for five. The requested outer height is 668 logical pixels. Window managers may override these hints.
+1. Wait for the centre title. Windows keyboard mode measures the desktop and aligns the app windows after Godot loads.
+2. Append --windowed for standard window borders. When manually arranging windows, place panel 1 on the left and the highest number on the right.
+3. Use equal content dimensions for best continuity. A resize fits the same panel view inside the new area, so bars can appear. Changing a local window can no longer expand its share of the panorama.
+4. PANEL_WIDTH caps the Windows tile width. Without it, a 1920 × 1008 desktop produces five 384 × 1008 tiles. Use Alt+F4 to close a focused borderless window.
 5. Use Ctrl+C in the launching terminal to stop a foreground launcher. Close its leftover display windows. If a desktop tool started a hidden launcher, stop that particular session through the tool that launched it. Closing only the display windows can leave its server active. Broadly killing Chrome or Node would also end unrelated work.
 
 ### Single-window practice
@@ -158,7 +158,7 @@ Use identical fullscreen settings and one audio source. These camera tiles assum
 | High | Enables directional shadows and retains more mesh detail | Combat timing and campaign rules |
 | Resolution | Changes the number of backing pixels for the current canvas | Panel index, world state and display count |
 
-For fixed 1080 × 1920 panels, 25% is 270 × 480, 50% is 540 × 960 and 100% is 1080 × 1920. Doubling a linear resolution means four times as many pixels. Fitted windows instead use the content dimensions and support 50%, 100%, 150% and 200% via V. Without an explicit scale they start at device pixel ratio capped at 2. The `scale` URL accepts only 0.25, 0.5 and 1. The supersampling values are available via the fitted-window control.
+For fixed 1080 × 1920 panels, 25% is 270 × 480, 50% is 540 × 960 and 100% is 1080 × 1920. Doubling a linear resolution means four times as many pixels. Keyboard panels use the common tile dimensions at 100% by default. V cycles through 50%, 100%, 150% and 200%. Standalone mode follows the local content dimensions and starts at device pixel ratio capped at 2. The scale URL accepts 0.25, 0.5 and 1.
 
 A quality selection persists in browser local storage for that origin. An explicit `quality=low`, `quality=balanced` or `quality=high` query selects startup quality. Existing windows do not all switch when one is changed. Set each panel consistently. Browser audio and the current resolution selection start from their startup values after a full reload.
 

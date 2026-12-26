@@ -22,9 +22,9 @@ Outstanding checks include physical cluster calibration, long-run memory use, na
 | GODOT_BIN | `godot` or executable path | Build and engine test scripts |
 | CHROME_BIN | Executable path | Launcher has a Windows Chrome fallback. The browser harness defaults to chromium, so explicitly set this on Windows |
 | PORT | 3000 for the launcher | The launcher passes a port argument. For direct hosting use `npm.cmd start -- 3100` to choose another port |
-| PANEL_WIDTH | 320 in controller mode, floor of 1280 divided by count in keyboard mode | Requested Chrome window layout, not virtual world geometry |
+| PANEL_WIDTH | On Windows the available desktop width divided by the screen count | Caps the common keyboard tile width. Framed fallback uses 1280 divided by count. Controller mode defaults to 320 |
 | SCREENS | 3 on the direct host | Positive safe integer. Launcher argument overrides it and accepts 1–12. Browser test harness accepts 1, 3, 5 or 7 |
-| SCREEN_WIDTH / SCREEN_HEIGHT | 1080 / 1920 | Positive safe integers describing a single equal-size panel |
+| SCREEN_WIDTH / SCREEN_HEIGHT | 1080 / 1920 | Positive integers describing a single equal-size panel. The keyboard launcher passes the common tile dimensions |
 | LG_DELAY | 85 ms, range 0–500 | Common target presentation delay transmitted via identity. Can also be set per benchmark run with a count@delay argument |
 | LG_MASTER_KEY / LG_CONTROLLER_KEY | Distinct generated UUIDs when omitted | Direct host prints private URLs for omitted keys. The launcher generates its own pair |
 | GODOT_TEST_PORT | 43874 | Local automation server. Use an available port away from the active game |
@@ -43,7 +43,7 @@ Outstanding checks include physical cluster calibration, long-run memory use, na
 | role | standalone by default, master or display. The controller has a separate HTML entry |
 | screen | Integer starting at 1. Omitting it selects the first tile. Each display needs a distinct position |
 | screens | Optional client-side total count override. Keep consistent across the row |
-| fit=window | Fit the window instead of preserving the physical panel aspect. Used by keyboard launcher |
+| fit=window | Older display URLs now keep host tile geometry. The launcher uses tile for the Windows borderless layout |
 | scale | Explicit startup pixel multiplier, one of 0.25, 0.5 or 1 |
 | quality | low, balanced or high. Master defaults to low |
 | debug | Enables reports. Check stats after actual frames arrive |

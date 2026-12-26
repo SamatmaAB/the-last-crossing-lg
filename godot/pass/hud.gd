@@ -7,6 +7,7 @@ const IVORY := Color("#fffaea")
 const INK := Color("#11111f")
 const BLOOD := Color("#f45550")
 var info := {}
+var show_content := true
 var font := ThemeDB.fallback_font
 var fade := GradientTexture2D.new()
 var unit := 1.0
@@ -67,6 +68,8 @@ func _draw() -> void:
 		_menu(h,w)
 		return
 	draw_texture_rect(fade,Rect2(-w*.5,0,w,142),false)
+	if not show_content:
+		return
 	_diamond(-139,42,25,GOLD)
 	_diamond(-139,42,23,INK)
 	_diamond(-139,42,19,Color("#362533"))
@@ -88,7 +91,7 @@ func _draw() -> void:
 		_bar(-131,h-90,262,7,info.boss/168.,BLOOD)
 	elif info.stage > 0 and info.talent == "":
 		_panel(h-139)
-		_label("Choose a blessing",h-116,17,GOLD,TITLE)
+		_label("Select 1 or 2 to continue",h-116,15,GOLD,TITLE)
 		_label("1   Fury   +30% damage",h-94,14)
 		_label("2   Grace   Faster recovery",h-75,14)
 	elif info.talent != "":
@@ -114,6 +117,8 @@ func _menu(h: float,w: float) -> void:
 	draw_texture_rect(fade,Rect2(-w*.5,0,w,h*.44),false)
 	draw_set_transform(Vector2(size.x*.5,size.y),PI,Vector2.ONE*minf(size.x/360.,size.y/560.))
 	draw_texture_rect(fade,Rect2(-w*.5,0,w,h*.36),false)
+	if not show_content:
+		return
 	draw_set_transform(Vector2(size.x*.5,0),0,Vector2.ONE*minf(size.x/360.,size.y/560.))
 	_label("S T O N E    P A S S",h*.063,13,GOLD)
 	_label(card[0],h*.063+45,34,IVORY,TITLE)

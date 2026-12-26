@@ -17,7 +17,7 @@ StonePass                          godot/pass/game.tscn and game.gd
 ├── Fortress                       local static geometry, light and environment
 ├── Score / Wind                   looping background AudioStreamPlayers
 ├── Steel / Sound                  impact and action AudioStreamPlayers
-├── HUD                            local Control, centre display only on the rig
+├── HUD                            all-panel fades, centre-only labels and indicators
 ├── LGManager                      runtime addon instance
 ├── spark MultiMesh                reusable presentation batch
 ├── world                          authority only, replaced on restart
@@ -50,7 +50,7 @@ The local game and network master run physics. Display instances stop gameplay p
 2. The game merges remote and local inputs. A pending camera change survives hitstop. Light, heavy and dodge presses can be buffered for 0.18 seconds of gameplay time while an action is locked.
 3. The current phase handles confirm, pause or restart. Menu idle animation advances independently of the campaign clock. Paused play continues to publish a stable presentation when the transport is live.
 4. During hitstop the simulation holds actors, the camera and elapsed game time. Rigid bodies are frozen. The master still publishes state. Hit, fall and break request 0.05 seconds of hitstop. A successful parry requests 0.083 seconds.
-5. During ordinary play, elapsed seconds advance. The camera mode transforms movement input. Eligible buffered actions return to the input list. Blessings and flask use are checked. Each actor advances its action timer, updates movement or AI, applies an impact once when due, moves, and updates its visual state.
+5. During ordinary play, elapsed seconds advance. The camera mode transforms movement input. Eligible buffered actions return to the input list. When stage is 1 and talent is empty, the master suspends movement and physics while publishing the choice. A 1 or 2 press sets the talent once, releases the gate and unfreezes the world. Flask use is checked during ordinary play. Each actor advances its action timer, updates movement or AI, applies an impact once when due, moves, and updates its visual state.
 6. Dead enemies remain briefly to show the death animation. After more than 0.64 seconds the game awards renown, removes the actor from the active list and queues it for deletion. Player death reaches the defeat phase after more than 0.53 seconds.
 7. Progression checks can open gates, activate the shrine, enter a new epoch, spawn the captain or finish the campaign. The authority updates the camera and publishes the resulting state. Standalone and visible masters also present locally.
 
@@ -76,7 +76,7 @@ Positive X is east. Y is height and Z is lateral depth. The follow camera looks 
 | x = −25, −11, 8, 17 | Four movable crates. The first has z = 0.3 and the others z = −1 |
 | x = −17, z = 0 | Static barricade with a navigation cutout. The visual is an imported crate-like asset, but this obstacle cannot be broken |
 | x = −13, z = 0 and x = −7, z = 1 | Scout and shield starting points |
-| x = −2.45 | Courtyard gate. Collision is disabled once both guards have been removed |
+| x = −2.45 | Courtyard gate. Collision is disabled after both guards are removed and a blessing is selected |
 | x ≥ 0.25 while stage 1 | Shrine activation, full HP, stamina and one flask. A retry puts the hero at x = 1 with 200 renown and the earlier gate open |
 | x ≥ 10 while stage 1 | Begin a bridge epoch, enter stage 2 and spawn the captain at x = 23 |
 | x around 13 | The modular deck narrows from courtyard to bridge. The navigation corridor narrows at x = 12.5 |

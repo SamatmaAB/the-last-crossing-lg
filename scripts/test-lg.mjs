@@ -72,6 +72,30 @@ export async function testLG({ keys, open, screens, browser, output, until, dela
       await until(() => phase(p, 'menu'), 'display ' + i, 40000);
     }
     const center = displays[Math.floor(screens / 2)];
+    if (screens === 5) {
+      const widths = [390, 398, 450, 368, 306];
+      for (const [i, panel] of displays.entries()) {
+        await panel.send('Emulation.setDeviceMetricsOverride', {
+          width: widths[i],
+          height: i === 3 ? 945 : 950,
+          deviceScaleFactor: 1,
+          mobile: false
+        });
+      }
+      await delay(600);
+      const row = await Promise.all(displays.map(metrics));
+      for (let i = 1; i < screens; i++)
+        assert(Math.abs(row[i - 1].screenX - row[i].screenX - 1) < 0.002, 'unequal menu seams');
+      for (const [i, panel] of displays.entries()) {
+        await capture(panel, 'unequal-' + (i + 1));
+        await panel.send('Emulation.setDeviceMetricsOverride', {
+          width: 1080 * Number(scale),
+          height: 1920 * Number(scale),
+          deviceScaleFactor: 1,
+          mobile: false
+        });
+      }
+    }
     await capture(center, 'menu');
     const pad = await page('/lg/controller.html#key=' + keys.LG_CONTROLLER_KEY);
     const windows = new Set(pages.map((p) => p.windowId));

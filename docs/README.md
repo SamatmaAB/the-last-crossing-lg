@@ -2,6 +2,7 @@
 
 | I want to… | Start here |
 | --- | --- |
+| Check panoramic alignment and blessing selection | [Display and progression fixes](display-alignment.md) |
 | Launch a standalone, three-window, five-window or touch session | [Player and operator handbook](stone-pass-playbook.md) |
 | Understand the map, characters, combat and camera changes | [Development reference](stone-pass-development.md) |
 | Trace the calls into the SDK or upgrade it | [Consumer guide](sdk-consumer.md) |

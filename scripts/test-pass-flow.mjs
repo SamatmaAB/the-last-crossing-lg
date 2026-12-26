@@ -120,7 +120,18 @@ export async function campaign({
       await drive();
       continue;
     }
-    if (stage >= 1 && !talent) await tap('Digit1');
+    if (stage === 1 && !talent) {
+      await drive('KeyD');
+      await delay(500);
+      const waiting = await frame();
+      assert.equal(waiting.props.stage, 1);
+      assert.equal(waiting.props.goal, 'Choose a blessing');
+      assert.equal(waiting.entities.find((e) => e.id === 'player').pose[0], x);
+      await capture(center, 'blessing');
+      await tap('Digit1');
+      await delay(300);
+      continue;
+    }
     if (hp <= 60 && flasks) await tap('KeyE');
     if (rage && !phaseTwo) {
       phaseTwo = true;

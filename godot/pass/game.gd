@@ -58,7 +58,7 @@ func _ready() -> void:
 	sounds.cross = sounds.light
 	sounds.finish = sounds.heavy
 	if lg.role == "display":
-		$HUD.visible = lg.rig.screenId == ceilf(lg.rig.screens / 2.0)
+		$HUD.show_content = lg.rig.screenId == ceilf(lg.rig.screens / 2.0)
 		set_physics_process(false)
 		set_process_input(false)
 		lg.presented.connect(_present)
@@ -162,7 +162,7 @@ func _physics_process(dt: float) -> void:
 		held = remote.held
 		presses.append_array(remote.press)
 	var keys := presses.duplicate()
-	if "view" in keys and phase == "play":
+	if "view" in keys and phase == "play" and not _choosing():
 		pending_view = not pending_view
 	for key in presses:
 		if key in ["light","heavy","dodge"] and phase == "play" and (hero.state.remaining > 0 or hitstop > 0):
@@ -191,7 +191,19 @@ func _physics_process(dt: float) -> void:
 	if phase == "menu":
 		hero.model.motion += dt*.6
 		hero.model.seek_motion("idle",hero.model.motion)
-	if phase == "play" and hitstop > 0:
+	if phase == "play" and _choosing():
+		# Keep the decision in full snapshots, including while paused or reconnecting.
+		buffered.clear()
+		pending_view = false
+		if "fury" in keys or "grace" in keys:
+			talent = "fury" if "fury" in keys else "grace"
+			hero.talent = talent
+			terrain.gates[0].collision_layer = 0
+			hitstop = 0
+			_freeze(false)
+		else:
+			_freeze(true)
+	elif phase == "play" and hitstop > 0:
 		hitstop = maxf(0,hitstop-dt)
 		if hitstop == 0:
 			_freeze(false)
@@ -214,11 +226,6 @@ func _physics_process(dt: float) -> void:
 				if buffered[key] >= elapsed:
 					keys.append(key)
 			buffered.clear()
-		if stage > 0 and talent.is_empty():
-			if "fury" in keys:
-				talent = "fury"
-			elif "grace" in keys:
-				talent = "grace"
 		hero.talent = talent
 		if "heal" in keys and flasks > 0 and hero.hp > 0 and hero.hp < 100:
 			hero.hp = mini(100,hero.hp + 45)
@@ -241,6 +248,10 @@ func _physics_process(dt: float) -> void:
 	_present(info)
 
 
+func _choosing() -> bool:
+	return stage == 1 and talent.is_empty()
+
+
 func _progress() -> void:
 	if hero.hp <= 0:
 		if hero.state.age > .53:
@@ -250,7 +261,9 @@ func _progress() -> void:
 		return
 	if stage == 0 and actors.size() == 1:
 		stage = 1
-		terrain.gates[0].collision_layer = 0
+	if _choosing():
+		_freeze(true)
+		return
 	if stage == 1 and not saved and hero.position.x >= .25:
 		saved = true
 		hero.hp = 100
@@ -305,7 +318,7 @@ func _info() -> Dictionary:
 		"pov":first_person and phase != "menu","danger":danger,
 		"talent":talent,"flasks":flasks,"combo":hero.combo if hero.chain_time > 0 else 0,
 		"riposte":hero.riposte>0,"boss":boss.hp if boss else 0,"rage":boss.model.enraged if boss else false,
-		"stage":stage, "time":elapsed, "goal":["Defeat both guards", "Cross the bridge",
+		"stage":stage, "time":elapsed, "goal":["Defeat both guards", "Choose a blessing" if _choosing() else "Cross the bridge",
 		"Defeat the captain", "Exit through the gate"][stage]}
 
 

@@ -50,6 +50,22 @@ func _run() -> void:
 		await physics_frame
 		if game.phase != "play":
 			break
+		if game.stage == 1 and game.talent == "":
+			var here: Vector3 = game.hero.position
+			var clock: float = game.elapsed
+			for step in 20:
+				await physics_frame
+			check(game.hero.position == here and game.elapsed == clock, "blessing holds progress")
+			check(game._info().goal == "Choose a blessing" and game.terrain.gates[0].collision_layer != 0, "choice before bridge")
+			game.presses.append("pause")
+			await physics_frame
+			game.presses.append("confirm")
+			await physics_frame
+			check(game._choosing(), "resume preserves pending choice")
+			game.presses.append("fury")
+			await physics_frame
+			check(game.talent == "fury" and game.terrain.gates[0].collision_layer == 0, "blessing opens bridge")
+			game.presses.append("grace")
 		var goal := Vector3(34, 0, 0)
 		var distance := INF
 		for enemy in game.actors:
@@ -75,7 +91,7 @@ func _run() -> void:
 	check(game.phase == "defeat", "death")
 	game.presses.append("confirm")
 	await physics_frame
-	check(game.stage == 1 and game.hero.hp == 100, "checkpoint retry")
+	check(game.stage == 1 and game.hero.hp == 100 and game.talent == "fury", "checkpoint retry")
 	game.input_axis = Vector2.RIGHT
 	game.held = ["block"]
 	await physics_frame
