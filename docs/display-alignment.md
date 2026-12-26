@@ -2,7 +2,7 @@
 
 ## Upgrade from the initial split
 
-The game originally used SDK eb1f3bf. The current [runtime lock](../sdk.lock.json) pins 5b58aa9. Run npm run sdk:check, then npm run build:godot before starting a fresh session. Use the same export and host for all panels. The installer now also supplies scripts/desktop-layout.mjs. No network schema or save conversion is required.
+The game originally used SDK eb1f3bf. The current [runtime lock](../sdk.lock.json) pins f05de017c92e7381840e4e41e7bcf7fe53e9ac7e after the first alignment revision 5b58aa9. Run npm run sdk:check, then npm run build:godot before starting a fresh session. Use the same export and host for all panels. The installer now also supplies scripts/desktop-layout.mjs. No network schema or save conversion is required.
 
 ## Display behavior
 
@@ -11,6 +11,14 @@ The old keyboard launcher let each view infer a world width from its own browser
 Windows keyboard mode uses an isolated Chrome profile, reads the primary work area and gives each window an equal rectangle. The SDK helper measures the frame around the app content and clips the extra border. With 1920 × 1008 usable pixels, five views fit at 384 × 1008. Use Alt+F4 for individual windows, or append --windowed for standard frame controls. On other platforms use the framed layout. If Windows blocks the helper or placement is overridden, use the framed option and align the windows manually.
 
 All displays draw the same menu and status gradients. Only the middle panel draws text, buttons, health, reticle and objectives. This prevents a dark rectangle ending at a join. The master continues to own input and the campaign.
+
+## Five adjustable windows on Windows
+
+Run `npm run launch:lg -- 5 --keyboard --windowed` from the campaign root. Chrome uses one isolated profile for the five views and a separate headless profile for the master. The launcher measures visible frame bounds once, excluding invisible resize handles. Windows keeps the title bars and thin frame edges. You can drag, resize or maximize each window. Large aspect changes introduce padding so a resized view cannot duplicate its neighbour’s scene. Relaunch to restore the original arrangement.
+
+On a 1920 × 1008 work area, each visible window gets 384 pixels across. The shared camera uses a 384 × 954 slice to allow for the title bar. Chrome can vary by a few pixels, so the page fills a near match. At 75% each backing buffer is 288 × 716. The desktop launcher selects Low for five or more views. G changes graphics and V changes resolution in the focused window. On a rig with five or more slices up to 512 pixels wide, Low caps each display at 30 FPS. Balanced and High remove that cap. These choices affect local presentation only.
+
+Each display skips animation work for enemies outside its horizontal camera slice with extra room for weapons and warning rings. The absolute animation cursor keeps advancing in the snapshots. On re-entry the enemy seeks directly to the current pose. The HUD reuses its last drawing until visible data changes. The hidden master still owns movement and damage.
 
 ## Bridge progression
 

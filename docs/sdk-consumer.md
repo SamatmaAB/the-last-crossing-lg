@@ -2,7 +2,7 @@
 
 ## Repository boundary
 
-This is a self-contained game checkout. [sdk.lock.json](../sdk.lock.json) identifies SDK revision 5b58aa9f30d324bd405332cc430481cfcccd94a8 and the hashes of 24 shared source files. The [display guide](display-alignment.md) explains the changes from the original split. The game boots [Stone Pass](../godot/pass/game.tscn) directly. Orbit and the older Node-led campaigns are not part of its export. The small crossing directory contains shared drawing helpers and the backdrop. The combat sound bank lives in game.gd.
+This is a self-contained game checkout. [sdk.lock.json](../sdk.lock.json) identifies SDK revision f05de017c92e7381840e4e41e7bcf7fe53e9ac7e and the hashes of 24 shared source files. The [display guide](display-alignment.md) explains the changes from the original split. The game boots [Stone Pass](../godot/pass/game.tscn) directly. Orbit and the older Node-led campaigns are not part of its export. The small crossing directory contains shared drawing helpers and the backdrop. The combat sound bank lives in game.gd.
 
 | Responsibility | Files to inspect |
 | --- | --- |

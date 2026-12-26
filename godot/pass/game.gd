@@ -37,6 +37,7 @@ var input_axis := Vector2.ZERO
 var held := []
 var lg := preload("res://addons/liquid_galaxy/lg_manager.gd").new()
 var ai_usec := 0
+var limit_displays := false
 
 
 func _ready() -> void:
@@ -58,6 +59,9 @@ func _ready() -> void:
 	sounds.cross = sounds.light
 	sounds.finish = sounds.heavy
 	if lg.role == "display":
+		limit_displays = lg.rig.screens >= 5 and lg.rig.screenWidth <= 512
+		if limit_displays and lg.bridge.quality == "low":
+			Engine.max_fps = 30
 		$HUD.show_content = lg.rig.screenId == ceilf(lg.rig.screens / 2.0)
 		set_physics_process(false)
 		set_process_input(false)
@@ -73,6 +77,7 @@ func _ready() -> void:
 func _knight(kind: String) -> Node3D:
 	var model := Actor.Knight.new()
 	model.build(kind)
+	model.configure_panel($Camera, lg.rig)
 	return model
 
 
@@ -363,10 +368,12 @@ func _present(info: Dictionary) -> void:
 		hands.visible = info.pov
 		if info.pov:
 			hands.present(avatar)
-	$HUD.info = info
-	$HUD.queue_redraw()
+	$HUD.present(info)
 	var time: float = info.time
-	$Fortress.present(info,lg.bridge.quality if lg.bridge else "balanced")
+	var preset: String = lg.bridge.quality if lg.bridge else "balanced"
+	if limit_displays and preset != $Fortress.quality:
+		Engine.max_fps = 30 if preset == "low" else 0
+	$Fortress.present(info,preset)
 	var audible: bool = lg.bridge.sound if lg.bridge else sound_on
 	for audio in [$Wind,$Score]:
 		if audible != audio.playing:
@@ -375,8 +382,10 @@ func _present(info: Dictionary) -> void:
 			else:
 				audio.stop()
 	if not audible:
-		$Steel.stop()
-		$Sound.stop()
+		if $Steel.playing:
+			$Steel.stop()
+		if $Sound.playing:
+			$Sound.stop()
 	sparks.begin(effects.size() * 14)
 	while effects and time - effects.front()[1] > .45:
 		effects.pop_front()

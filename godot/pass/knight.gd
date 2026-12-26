@@ -35,6 +35,27 @@ var warning: MeshInstance3D
 var trail: MeshInstance3D
 var vitality: Node3D
 var fill: MeshInstance3D
+var panel_camera: Camera3D
+var panel_edges := Vector2.ZERO
+var panel_margin := Vector2.ZERO
+var last_flash := -1.0
+var last_rage := false
+
+
+func configure_panel(camera: Camera3D, rig: Dictionary) -> void:
+	if rig.is_empty():
+		return
+	var bounds := preload("res://addons/liquid_galaxy/projection.gd").tile_bounds(rig)
+	panel_camera = camera
+	panel_edges = Vector2(bounds.position.x, bounds.end.x)
+	# Expand both side planes for weapons, ground rings and the captain's axe.
+	panel_margin = Vector2(Vector2(1, panel_edges.x).length(), Vector2(1, panel_edges.y).length()) * 3.6
+
+
+func _outside_panel() -> bool:
+	var p := panel_camera.to_local(global_position + Vector3.UP)
+	return p.x + panel_edges.x * p.z < -panel_margin.x or p.x + panel_edges.y * p.z > panel_margin.y
+
 
 func build(species: String) -> void:
 	kind = species
@@ -150,6 +171,12 @@ func seek_motion(next: String, age: float) -> void:
 	cursor = age
 	if not tree or not is_inside_tree():
 		return
+	# The codec has already applied the transform, clip and absolute cursor.
+	# A returning actor can immediately seek to the current pose.
+	if panel_camera and kind != "player":
+		visible = not _outside_panel()
+		if not visible:
+			return
 	stride.animation = "Walking_Backwards" if action == "retreat" else ("Walking_A" if action == "patrol" else "Running_A")
 	pose.animation = CLIPS.get(action,"Idle")
 	if kind == "captain" and action == "sweep":
@@ -172,9 +199,12 @@ func seek_motion(next: String, age: float) -> void:
 	tree.set("parameters/Movement/blend_amount",blend)
 	tree.set("parameters/Combat/blend_amount",amount)
 	tree.advance(0)
-	for mat in materials:
-		mat.set_shader_parameter("flash",flash)
-		mat.set_shader_parameter("rage",float(enraged))
+	if last_flash != flash or last_rage != enraged:
+		last_flash = flash
+		last_rage = enraged
+		for mat in materials:
+			mat.set_shader_parameter("flash",flash)
+			mat.set_shader_parameter("rage",float(enraged))
 	if vitality:
 		vitality.visible = health > 0 and (attack or health < maximum or action in ["pursuit","block"])
 		var camera := get_viewport().get_camera_3d()

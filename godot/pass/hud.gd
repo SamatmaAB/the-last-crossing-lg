@@ -18,6 +18,25 @@ func _ready() -> void:
 	fade.fill_to = Vector2.DOWN
 
 
+# Godot retains the previous drawing commands. Only rebuild the glyphs and
+# gradients when visible data changes, independently of the simulation clock.
+func present(state: Dictionary) -> void:
+	if not show_content:
+		if info.get("phase") == state.phase:
+			return
+	else:
+		var unchanged := info.size() == state.size()
+		if unchanged:
+			for key in state:
+				if key != "time" and info.get(key) != state[key]:
+					unchanged = false
+					break
+		if unchanged:
+			return
+	info = state
+	queue_redraw()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and info.get("phase") != "play":
 		confirm.emit()

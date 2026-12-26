@@ -158,7 +158,7 @@ Use identical fullscreen settings and one audio source. These camera tiles assum
 | High | Enables directional shadows and retains more mesh detail | Combat timing and campaign rules |
 | Resolution | Changes the number of backing pixels for the current canvas | Panel index, world state and display count |
 
-For fixed 1080 × 1920 panels, 25% is 270 × 480, 50% is 540 × 960 and 100% is 1080 × 1920. Doubling a linear resolution means four times as many pixels. Keyboard panels use the common tile dimensions at 100% by default. V cycles through 50%, 100%, 150% and 200%. Standalone mode follows the local content dimensions and starts at device pixel ratio capped at 2. The scale URL accepts 0.25, 0.5 and 1.
+For fixed 1080 × 1920 panels, 25% is 270 × 480, 50% is 540 × 960 and 100% is 1080 × 1920. Doubling a linear resolution means four times as many pixels. Managed Windows keyboard sessions with five or more panels start at 75% and Low. Smaller sessions start at 100%. V cycles through 50%, 75%, 100%, 150% and 200%. Standalone mode follows the local content dimensions and starts at device pixel ratio capped at 2. The scale URL accepts 0.25, 0.5, 0.75 and 1.
 
 A quality selection persists in browser local storage for that origin. An explicit `quality=low`, `quality=balanced` or `quality=high` query selects startup quality. Existing windows do not all switch when one is changed. Set each panel consistently. Browser audio and the current resolution selection start from their startup values after a full reload.
 
