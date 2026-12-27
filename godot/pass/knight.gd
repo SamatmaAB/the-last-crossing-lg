@@ -40,6 +40,7 @@ var panel_edges := Vector2.ZERO
 var panel_margin := Vector2.ZERO
 var last_flash := -1.0
 var last_rage := false
+var active_clip := ""
 
 
 func configure_panel(camera: Camera3D, rig: Dictionary) -> void:
@@ -177,10 +178,12 @@ func seek_motion(next: String, age: float) -> void:
 		visible = not _outside_panel()
 		if not visible:
 			return
-	stride.animation = "Walking_Backwards" if action == "retreat" else ("Walking_A" if action == "patrol" else "Running_A")
-	pose.animation = CLIPS.get(action,"Idle")
-	if kind == "captain" and action == "sweep":
-		pose.animation = "2H_Melee_Attack_Chop"
+	if active_clip != action:
+		active_clip = action
+		stride.animation = "Walking_Backwards" if action == "retreat" else ("Walking_A" if action == "patrol" else "Running_A")
+		pose.animation = CLIPS.get(action,"Idle")
+		if kind == "captain" and action == "sweep":
+			pose.animation = "2H_Melee_Attack_Chop"
 	var length := player.get_animation(pose.animation).length
 	var amount := smoothstep(0,.059,age) if CLIPS.has(action) else 0.0
 	var ratio := clampf(age / maxf(.01,duration),0,1)

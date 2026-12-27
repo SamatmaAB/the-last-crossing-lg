@@ -10,6 +10,8 @@ export const map = {
   KeyX: 'turn_right',
   Digit1: 'fury',
   Digit2: 'grace',
+  Numpad1: 'fury',
+  Numpad2: 'grace',
   ShiftLeft: 'block',
   ShiftRight: 'block',
   KeyL: 'sprint',

@@ -15,6 +15,14 @@ Use this runbook with the [player handbook](stone-pass-playbook.md), [framework 
 
 Outstanding checks include physical cluster calibration, long-run memory use, native-resolution multi-machine play, audio device alignment, browser variance beyond the recorded Chrome runs and sustained worst-panel frame pacing. No GPU synchronization or persistent save service is provided.
 
+## Three-window keyboard regression
+
+After exporting the game, run `npm run test:keyboard` with CHROME_BIN set and GODOT_TEST_GPU set to hardware on a WebGL 2 machine. Use an isolated test copy and a free GODOT_TEST_PORT. Run other browser suites separately. This uses a second headless Chrome process as master, three keyboard views and a 640 × 954 camera slice per view at 75% scale. The default test output is .local-godot/browser. Do not publish browser profiles or logs containing credentials.
+
+Check that a side view reloads during an attack and returns to the same first-person block. At the blessing prompt, the player must stay still despite movement input. The test reloads the middle view, clicks Fury and waits for the master and all three views to agree. It then checks captain rage, 500 renown and a new campaign. The browser captures the original prompt, shaded side, restored prompt and resumed HUD. Use test:browser separately for spectator, controller release and reconnect checks.
+
+On a cold graphics driver, a single page evaluation can take over 30 seconds. The harness allows 90 seconds for an evaluation and checks startup for up to 120 seconds per display. A protocol close error includes the target and operation. An idle game clock with a pulsing choice card is expected. A missing master or stalled connection displays a separate status message.
+
 ## Settings reference
 
 | Setting | Default or accepted value | Where it applies |
@@ -25,14 +33,14 @@ Outstanding checks include physical cluster calibration, long-run memory use, na
 | PANEL_WIDTH | On Windows the available desktop width divided by the screen count | Caps the common keyboard tile width. Framed fallback uses 1280 divided by count. Controller mode defaults to 320 |
 | SCREENS | 3 on the direct host | Positive safe integer. Launcher argument overrides it and accepts 1–12. Browser test harness accepts 1, 3, 5 or 7 |
 | SCREEN_WIDTH / SCREEN_HEIGHT | 1080 / 1920 | Positive integers describing a single equal-size panel. The keyboard launcher passes the common tile dimensions |
-| LG_DELAY | 85 ms, range 0–500 | Common target presentation delay transmitted via identity. Can also be set per benchmark run with a count@delay argument |
+| LG_DELAY | Managed Windows keyboard launches use 55 ms. Other sessions use 85 ms. Range 0–500 | Common target presentation delay transmitted via identity. Can also be set per benchmark run with a count@delay argument |
 | LG_MASTER_KEY / LG_CONTROLLER_KEY | Distinct generated UUIDs when omitted | Direct host prints private URLs for omitted keys. The launcher generates its own pair |
 | GODOT_TEST_PORT | 43874 | Local automation server. Use an available port away from the active game |
 | GODOT_TEST_OUTPUT | .local-godot/browser | Isolated test profile, captures and raw results. Use a fresh directory to avoid stale files |
 | GODOT_TEST_GPU | hardware opts into hardware acceleration | Otherwise the test requests SwiftShader. Check the renderer printed by the harness |
 | GODOT_TEST_VISIBLE | 1 to request visible test windows | Otherwise the test starts headless Chrome. Separate targets still have distinct window IDs |
 | GODOT_TEST_VERBOSE | Nonempty to collect additional console entries | Browser diagnostics. Scrub private URLs before sharing output |
-| GODOT_TEST_SCALE | 0.25 by default, also 0.5 or 1 | Display canvas and emulated display dimensions for LG tests |
+| GODOT_TEST_SCALE | 0.25 by default, also 0.5, 0.75 or 1 | Display canvas and emulated display dimensions for LG tests |
 | GODOT_QUALITY | low, balanced, high | Added to the LG test URLs. Normal play uses the browser setting or quality query |
 | GODOT_CAMPAIGN | 1 to enable the additional campaign driver | Requires multiple displays because the test reloads an outer panel while keeping a centre observer |
 

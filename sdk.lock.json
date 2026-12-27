@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/SamatmaAB/Godot-integration-for-lg",
-  "revision": "f05de017c92e7381840e4e41e7bcf7fe53e9ac7e",
+  "revision": "85fce0378825569d860ee23c127d8d0769a1b28d",
   "files": {
     "godot/addons/liquid_galaxy/lg_manager.gd": "dc0fc3348043bfbff47ee92799c09fa5dc3d8de2179023e4b162b10a88fbc529",
     "godot/addons/liquid_galaxy/lg_manager.gd.uid": "1afe2b5c2f25b0377b50f01cfe08caecad84f12906a2143128b87efc816d0114",
@@ -14,15 +14,15 @@
     "public/common/config.d.ts": "6549a3be69a76aef1fa0ed1e3d3320eac02fdf954e682576582e163b86369fcd",
     "public/common/snapshot-timeline.js": "0205f1ecf7ed321f38999b0ec37a1b249bb4d9838b7709b4f32b7ccaaf0ec5bf",
     "public/godot/rig-config.js": "7dc550c3d41a0ac68067798dae09894ebe22d1b985258971ba2d26f68eef6633",
-    "public/godot/web-shell.js": "3ea87d7779f766fcc52be84508ce8093e57b11dd38eb46ed6566af17434cbfdb",
-    "public/lg/app.js": "4b1083348580e7ef44b59866672d540552aebb5071b846a5c968b8b11605525e",
+    "public/godot/web-shell.js": "11a1887ed785346994b6571c30323e559cf80e5152ee0a01eb901eba917861da",
+    "public/lg/app.js": "2e5883b79daa1ac37d19955c0f3cb104aa9b775f1ef4d84c3b250c4651848b58",
     "public/lg/controller.js": "b687bc6086147a1fe3c362bdd5ede2cb700bc8ee64252086018812bf31147afa",
-    "public/lg/keys.js": "870b8d7ec3f65b2483db15fcc1497470f5cde0670a070fa086f21681d48bf2a2",
+    "public/lg/keys.js": "92204ea6395718b226850e205059a9cd3698d50235dfd6ffcde2e81a1d0d90de",
     "public/lg/transport.js": "ca61c619c4270bb3c4e5281a9daf47b7c18d278ea282114dc32f506658f589f9",
     "scripts/build-godot.mjs": "62f944135e8320a0fdaffba9054f3b96e66ddc156749955edc703e69dc17a0a7",
     "scripts/check-sdk.mjs": "71f0ef76d9f1b2433742cfcd07ea82d773a8e3ef4e4b78add4412e0189eb73d7",
-    "scripts/desktop-layout.mjs": "112be00bd65185724b375e19c3600071e69d0783f5cd97c0afd6ec69e24127af",
-    "scripts/launch-lg.mjs": "5ec7613906aa00b405631a6c5b3f612d484182035aaba750b85607934d2f827d",
+    "scripts/desktop-layout.mjs": "4587b67a72fa7be76b3ed9db5d5ca9630d94ee629f781efd78c586b90dadacde",
+    "scripts/launch-lg.mjs": "6454f61ff049bcfa6d07b4b473a9a7cc5a782b6f3b4f4ce910020eae6bd39e11",
     "server/index.js": "f433d8201736a4eb0bdd117d9d3042b776d76082771bb162e34fcc0f71404aa1",
     "server/lg/protocol.js": "7a6e1d595c76f524b6192e107e2e8dbd85e452417180443650cc13b4047659dc",
     "server/lg/relay.js": "3fb0e775db61c718e01fc0a93261a1ce4676a19f6a0d07e42ee817f6896a4ae6"

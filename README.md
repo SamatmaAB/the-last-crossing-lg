@@ -16,10 +16,10 @@ cd the-last-crossing-lg
 npm ci
 npm run sdk:check
 npm run build:godot
-npm run launch:lg -- 3 --keyboard
+npm run launch:lg -- 3 --keyboard --windowed
 ~~~
 
-On Windows, keyboard mode arranges the displays without title bars. Append --windowed for framed windows. Click any game window and press **Enter**. Move with WASD. Press J or K to attack, hold Shift to guard, press Space to dodge and F to change view. In first person use Z and X to turn. Press M on one window for audio. Esc pauses the campaign. After clearing the guards, choose 1 for Fury or 2 for Grace to open the bridge.
+This opens three independently adjustable Chrome windows on Windows with a headless master. Wait for the centre menu while the game prepares graphics. Omit --windowed to hide the title bars. Click any game window and press **Enter**. Move with WASD. Press J or K to attack, hold Shift to guard, press Space to dodge and F to change view. In first person use Z and X to turn. Press M on one window for audio. Esc pauses the campaign. After clearing the guards, combat pauses. Click a blessing on the centre panel or press 1 for Fury or 2 for Grace. Both the number row and the numpad work.
 
 Stop the launcher with Ctrl+C before starting another session. For five adjustable windows on Windows run `npm run launch:lg -- 5 --keyboard --windowed`. Omit --windowed for a borderless row. The master runs separately in the background. Omit --keyboard for a separate controller and visible master. For just one standalone view, run `npm start -- 3100` and visit [the game](http://localhost:3100/lg/).
 
@@ -28,7 +28,7 @@ Stop the launcher with Ctrl+C before starting another session. For five adjustab
 - One Godot master decides movement, stamina, enemy attacks, parries, rewards and victory.
 - Replicas reconstruct poses from state snapshots. Every display renders a different portion of one camera view.
 - A reloaded display receives the active scene, camera mode and animation time. It can join a block already in progress.
-- The game pins SDK commit f05de01 in [sdk.lock.json](sdk.lock.json). A normal clone includes all 24 runtime files. You do not need a second clone to play.
+- The game pins SDK commit 85fce03 in [sdk.lock.json](sdk.lock.json). A normal clone includes all 24 runtime files. You do not need a second clone to play.
 
 See [the split verification](docs/split-verification.md) for the five-display check and its limits. The [asset credits](docs/phase-3-assets.md) list third-party content and licenses. The application originated in the [combined project](https://github.com/SamatmaAB/Godot-integration-for-lg/tree/pre-sdk-split), built on the Liquid Galaxy Web Starter Kit by Victor Sanchez Belmar and contributors. This repository contains the Godot-led campaign only.
 

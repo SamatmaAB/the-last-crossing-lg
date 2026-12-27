@@ -53,7 +53,7 @@ The last three keys are browser controls. In the Godot editor use the game contr
 | --- | --- | --- |
 | Lookout | Begin and move east. The sword starts facing toward the first crate | The courtyard encounter starts |
 | Courtyard | Break or push the small crates. Pass on either side of the large central obstacle. Defeat the scout and shield guard | 100 renown per guard. Movement pauses for the blessing. The gate stays closed until you choose |
-| Blessing | Use 1 for Fury or 2 for Grace. Choosing a blessing opens the gate. The first accepted choice stays in effect for this run | Fury multiplies attack damage by 1.3. Grace shortens stamina recovery time and reduces dodge cost |
+| Blessing | When Combat Paused appears, click a blessing in the centre keyboard window, or press 1 for Fury or 2 for Grace using either number row or keypad. Choosing a blessing opens the gate. The first accepted choice stays in effect for this run | Fury multiplies attack damage by 1.3. Grace shortens stamina recovery time and reduces dodge cost |
 | Shrine | Cross the shrine after clearing the courtyard. You need no interaction key | Health and stamina refill, one flask is available, and a retry point is saved in memory |
 | Bridge | Keep moving east. There is less space to sidestep here | The captain appears and the objective changes |
 | Captain | Move out of the sweep or time a guard. At half health wait out the brief roar, then watch for a spin followed by a faster lunge | The captain awards 300 renown and the east gate opens |
@@ -103,7 +103,7 @@ npm.cmd run launch:lg -- 5 --keyboard
 
 The launcher starts Express, a headless Chrome master using its own temporary profile, and the requested number of Chrome app windows. It sets the screen count and common tile geometry. No separate controller window is expected. The master simulates the campaign but skips 3D drawing and skeleton posing. Keep the launcher alive. Its process owns the game server and the background master.
 
-1. Wait for the centre title. Windows keyboard mode measures the desktop and aligns the app windows after Godot loads.
+1. Wait for the centre title. Windows aligns the frames before graphics preparation. Wait for the centre menu on first launch. A panel that joins mid-fight skips the menu preview.
 2. Append --windowed for standard window borders. When manually arranging windows, place panel 1 on the left and the highest number on the right.
 3. Use equal content dimensions for best continuity. A resize fits the same panel view inside the new area, so bars can appear. Changing a local window can no longer expand its share of the panorama.
 4. PANEL_WIDTH caps the Windows tile width. Without it, a 1920 × 1008 desktop produces five 384 × 1008 tiles. Use Alt+F4 to close a focused borderless window.
@@ -158,7 +158,7 @@ Use identical fullscreen settings and one audio source. These camera tiles assum
 | High | Enables directional shadows and retains more mesh detail | Combat timing and campaign rules |
 | Resolution | Changes the number of backing pixels for the current canvas | Panel index, world state and display count |
 
-For fixed 1080 × 1920 panels, 25% is 270 × 480, 50% is 540 × 960 and 100% is 1080 × 1920. Doubling a linear resolution means four times as many pixels. Managed Windows keyboard sessions with five or more panels start at 75% and Low. Smaller sessions start at 100%. V cycles through 50%, 75%, 100%, 150% and 200%. Standalone mode follows the local content dimensions and starts at device pixel ratio capped at 2. The scale URL accepts 0.25, 0.5, 0.75 and 1.
+For fixed 1080 × 1920 panels, 25% is 270 × 480, 50% is 540 × 960 and 100% is 1080 × 1920. Doubling a linear resolution means four times as many pixels. Managed Windows keyboard sessions with three or four panels start at 75% and Balanced. Five or more use 75% and Low. One or two start at 100%. V cycles through 50%, 75%, 100%, 150% and 200%. Standalone mode follows the local content dimensions and starts at device pixel ratio capped at 2. The scale URL accepts 0.25, 0.5, 0.75 and 1.
 
 A quality selection persists in browser local storage for that origin. An explicit `quality=low`, `quality=balanced` or `quality=high` query selects startup quality. Existing windows do not all switch when one is changed. Set each panel consistently. Browser audio and the current resolution selection start from their startup values after a full reload.
 

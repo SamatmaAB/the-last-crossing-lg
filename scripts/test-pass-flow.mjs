@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-// Drive the browser controller exclusively through its keyboard listeners.
+// Drive the browser controller or a focused display through its keyboard listeners.
 // Observe the same frames an ordinary spectator receives, without editing state.
 export async function campaign({
   pad,
@@ -26,7 +26,7 @@ export async function campaign({
     recoveryMs,
     phaseTwo = false,
     lastPhase = -1;
-  const deadline = performance.now() + 120000;
+  const deadline = performance.now() + 180000;
   while (performance.now() < deadline) {
     const f = await frame();
     const { stage, phase, hp, flasks, talent, rage } = f.props;
@@ -128,7 +128,50 @@ export async function campaign({
       assert.equal(waiting.props.goal, 'Choose a blessing');
       assert.equal(waiting.entities.find((e) => e.id === 'player').pose[0], x);
       await capture(center, 'blessing');
-      await tap('Digit1');
+      if (pad === center) {
+        await drive();
+        await capture(displays[0], 'blessing-side');
+        const stamp = await center.eval('performance.timeOrigin');
+        await center.send('Page.reload');
+        await until(
+          async () => {
+            const ready = await center
+              .eval('[performance.timeOrigin,window.lg?.metrics?.stage,window.lg?.metrics?.talent]')
+              .catch(() => null);
+            return ready && ready[0] !== stamp && ready[1] === 1 && ready[2] === '';
+          },
+          'restored blessing prompt',
+          90000
+        );
+        await center.send('Page.bringToFront');
+        await delay(350);
+        await capture(center, 'blessing-rejoin');
+        // The centre of the first choice is at the centre of the fitted canvas.
+        const [x, y] = await center.eval(
+          "(()=>{const r=document.querySelector('canvas').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"
+        );
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+          await center.send('Input.dispatchMouseEvent', {
+            type,
+            x,
+            y,
+            button: 'left',
+            clickCount: 1
+          });
+          await delay(90);
+        }
+        await until(
+          async () => (await frame()).props.talent === 'fury',
+          'master accepted click',
+          6000
+        );
+        await until(
+          async () => (await Promise.all(displays.map(metrics))).every((m) => m.talent === 'fury'),
+          'Fury on every panel',
+          6000
+        );
+        await capture(center, 'blessing-accepted');
+      } else await tap('Digit1');
       await delay(300);
       continue;
     }

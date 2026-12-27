@@ -20,7 +20,8 @@ async function start() {
   const executable = '../godot/build/game';
   const Engine = await loadGodot(executable);
   let rig = null,
-    link = null;
+    link = null,
+    pressAction = null;
   if (role !== 'standalone') {
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
@@ -46,7 +47,7 @@ async function start() {
     link = connect(role, status, keyboard);
     if (keyboard) {
       const { panelKeys } = await import('./keys.js');
-      panelKeys(link, canvas);
+      pressAction = panelKeys(link, canvas);
     }
   }
   const resolutions = fit || params.has('play') ? [0.5, 0.75, 1, 1.5, 2] : [0.25, 0.5, 1];
@@ -76,6 +77,8 @@ async function start() {
     debug,
     config: () => JSON.stringify({ role, rig, fit, debug }),
     ...link,
+    pressAction,
+    keyboardPanel: !!pressAction,
     report: (data) => {
       if (debug) browser.lg.metrics = JSON.parse(data);
     }
@@ -107,17 +110,20 @@ async function start() {
   });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   const engine = new Engine({ canvas, canvasResizePolicy: 0, executable });
-  await engine.startGame();
   if (role === 'display' && params.has('keyboard')) document.querySelector('nav').hidden = true;
+  let label;
   if (role === 'display') {
     const name = title + ' · ' + rig.screenId + ' / ' + rig.screens;
     const managed = params.has('tile') || params.has('framed');
-    const label = () => {
+    label = () => {
       document.title = managed ? name + ' [' + innerWidth + 'x' + innerHeight + ']' : name;
     };
     label();
     if (managed) addEventListener('resize', label);
   }
+  // Align the windows before heavy first-use shader work blocks the page.
+  await engine.startGame();
+  label?.();
   if (role === 'standalone') document.title = title;
   if (role === 'master' && params.has('keyboard')) {
     const { keyboardDesk } = await import('./keyboard.js');

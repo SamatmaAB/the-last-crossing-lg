@@ -27,10 +27,19 @@ const send = (p, code, down) =>
     `window.dispatchEvent(new KeyboardEvent('${down ? 'keydown' : 'keyup'}',{code:'${code}'}))`
   );
 
-export async function testLG({ keys, open, screens, browser, output, until, delay }) {
+export async function testLG({
+  keys,
+  open,
+  screens,
+  browser,
+  output,
+  until,
+  delay,
+  openMaster = undefined
+}) {
   const pages = [];
-  async function page(path) {
-    const p = await open(path, inject);
+  async function page(path, create = open) {
+    const p = await create(path, inject);
     pages.push(p);
     return p;
   }
@@ -38,7 +47,7 @@ export async function testLG({ keys, open, screens, browser, output, until, dela
     const { data } = await p.send('Page.captureScreenshot', { format: 'png' });
     await writeFile(join(output, `lg-${screens}-${label}.png`), Buffer.from(data, 'base64'));
   }
-  const scale = process.env.GODOT_TEST_SCALE || '.25';
+  const scale = openMaster ? '0.75' : process.env.GODOT_TEST_SCALE || '.25';
   const opts =
     '&debug&scale=' +
     scale +
@@ -63,15 +72,51 @@ export async function testLG({ keys, open, screens, browser, output, until, dela
       await solo.close();
       pages.pop();
     }
-    const master = await page('/lg/?role=master&background' + opts + '#key=' + keys.LG_MASTER_KEY);
-    await until(() => phase(master, 'menu'), 'master', 40000);
+    const master = await page(
+      '/lg/?role=master&background' +
+        (openMaster ? '&debug&scale=0.5' : opts) +
+        '#key=' +
+        keys.LG_MASTER_KEY,
+      openMaster
+    );
+    await until(() => phase(master, 'menu'), 'master', 120000);
     const displays = [];
     for (let i = 1; i <= screens; i++) {
-      const p = await page('/lg/?role=display&keyboard&screen=' + i + opts);
+      const p = await page(
+        '/lg/?role=display&keyboard&screen=' +
+          i +
+          opts +
+          (openMaster ? '&play&framed#key=' + keys.LG_CONTROLLER_KEY : '')
+      );
       displays.push(p);
-      await until(() => phase(p, 'menu'), 'display ' + i, 40000);
+      await until(() => phase(p, 'menu'), 'display ' + i, 120000);
     }
     const center = displays[Math.floor(screens / 2)];
+    if (openMaster) {
+      await center.send('Page.bringToFront');
+      const tap = async (code) => {
+        await send(center, code, true);
+        await delay(100);
+        await send(center, code, false);
+      };
+      await capture(center, 'menu');
+      await tap('Enter');
+      await until(() => phase(master, 'play'), 'keyboard start');
+      const result = await campaign({
+        pad: center,
+        center,
+        displays,
+        master,
+        send,
+        tap,
+        metrics,
+        capture,
+        delay,
+        until
+      });
+      console.log('Keyboard campaign passed', result);
+      return;
+    }
     if (screens === 5) {
       const widths = [390, 398, 450, 368, 306];
       for (const [i, panel] of displays.entries()) {
@@ -294,6 +339,6 @@ export async function testLG({ keys, open, screens, browser, output, until, dela
       );
     throw error;
   } finally {
-    for (const p of pages) await p.close();
+    await Promise.allSettled(pages.map((p) => p.close()));
   }
 }

@@ -38,7 +38,7 @@ async function stop(child) {
   await stopped;
 }
 
-async function protocol(url) {
+async function protocol(url, label = 'browser') {
   const socket = new WebSocket(url);
   const pending = new Map();
   const listeners = new Map();
@@ -53,8 +53,9 @@ async function protocol(url) {
     if (error) request.reject(new Error(error.message));
     else request.resolve(result);
   });
-  socket.addEventListener('close', () => {
-    for (const request of pending.values()) request.reject(new Error('Browser connection closed'));
+  socket.addEventListener('close', ({ code }) => {
+    for (const request of pending.values())
+      request.reject(new Error(label + ' closed during ' + request.method + ' (' + code + ')'));
     pending.clear();
   });
   await new Promise((resolve, reject) => {
@@ -68,11 +69,15 @@ async function protocol(url) {
       return new Promise((resolve, reject) => {
         const id = ++next;
         if (socket.readyState !== WebSocket.OPEN) return reject(Error('Closed browser: ' + method));
-        const timer = setTimeout(() => {
-          pending.delete(id);
-          reject(Error('Browser timeout: ' + method));
-        }, 30000);
+        const timer = setTimeout(
+          () => {
+            pending.delete(id);
+            reject(Error(label + ' timed out during ' + method));
+          },
+          method === 'Runtime.evaluate' ? 90000 : 30000
+        );
         pending.set(id, {
+          method,
           resolve: (data) => {
             clearTimeout(timer);
             resolve(data);
@@ -88,22 +93,27 @@ async function protocol(url) {
   };
 }
 
-const profile = await mkdtemp(join(output, 'chrome-'));
-const chrome = launch(
-  process.env.CHROME_BIN || 'chromium',
-  [
-    ...(process.env.GODOT_TEST_VISIBLE === '1' ? [] : ['--headless']),
-    '--enable-unsafe-swiftshader',
-    ...(process.env.GODOT_TEST_GPU === 'hardware' ? [] : ['--use-angle=swiftshader']),
-    '--no-first-run',
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-    '--disable-backgrounding-occluded-windows',
-    '--remote-debugging-port=0',
-    `--user-data-dir=${profile}`
-  ],
-  { stdio: ['ignore', 'ignore', 'ignore'] }
-);
+const desktop = process.argv[2] === 'keyboard';
+async function startChrome(background = false) {
+  const profile = await mkdtemp(join(output, background ? 'master-' : 'chrome-'));
+  const child = launch(
+    process.env.CHROME_BIN || 'chromium',
+    [
+      ...(!background && process.env.GODOT_TEST_VISIBLE === '1' ? [] : ['--headless']),
+      '--enable-unsafe-swiftshader',
+      ...(process.env.GODOT_TEST_GPU === 'hardware' ? [] : ['--use-angle=swiftshader']),
+      '--no-first-run',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${profile}`
+    ],
+    { stdio: ['ignore', 'ignore', 'ignore'] }
+  );
+
+  return { profile, child };
+}
 
 const metrics = (width, height) => ({ width, height, deviceScaleFactor: 1, mobile: false });
 
@@ -120,7 +130,10 @@ async function openPage(browser, endpoint, path, preload = '') {
   });
   try {
     const targets = await (await fetch(endpoint + '/json/list')).json();
-    const tool = await protocol(targets.find(({ id }) => id === targetId).webSocketDebuggerUrl);
+    const tool = await protocol(
+      targets.find(({ id }) => id === targetId).webSocketDebuggerUrl,
+      screen ? 'display ' + screen : controller ? 'controller' : 'game'
+    );
     tool.on('Runtime.exceptionThrown', ({ exceptionDetails: e }) =>
       messages.add(`${path}: ${e.exception?.description || e.text}`)
     );
@@ -141,7 +154,14 @@ async function openPage(browser, endpoint, path, preload = '') {
     await tool.send('Page.enable');
     const scale =
       screen && path.startsWith('/lg/') ? Number(process.env.GODOT_TEST_SCALE || 0.25) : 0.25;
-    await tool.send('Emulation.setDeviceMetricsOverride', metrics(1080 * scale, 1920 * scale));
+    await tool.send(
+      'Emulation.setDeviceMetricsOverride',
+      desktop
+        ? screen
+          ? metrics(636, 975)
+          : metrics(320, 240)
+        : metrics(1080 * scale, 1920 * scale)
+    );
     if (preload) await tool.send('Page.addScriptToEvaluateOnNewDocument', { source: preload });
     await tool.send('Page.navigate', { url: origin + path });
     await tool.send('Page.bringToFront');
@@ -194,7 +214,7 @@ async function runRig(screens, run) {
   }
 }
 
-try {
+async function attach(profile) {
   const debuggerPort = await until(
     async () =>
       (await readFile(join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '')).split(
@@ -208,9 +228,41 @@ try {
   console.log(version.Browser);
   const browser = await protocol(version.webSocketDebuggerUrl);
   const open = (path, preload) => openPage(browser, endpoint, path, preload);
+  return { browser, open };
+}
+
+const { profile, child: chrome } = await startChrome();
+try {
+  const { browser, open } = await attach(profile);
   const mode = process.argv[2];
   try {
-    if (mode === 'lg') {
+    if (desktop) {
+      const bg = await startChrome(true);
+      try {
+        const master = await attach(bg.profile);
+        try {
+          process.env.SCREEN_WIDTH = '640';
+          process.env.SCREEN_HEIGHT = '954';
+          process.env.LG_DELAY ??= '55';
+          await runRig(3, (keys) =>
+            testLG({
+              keys,
+              open,
+              screens: 3,
+              browser,
+              output,
+              until,
+              delay,
+              openMaster: master.open
+            })
+          );
+        } finally {
+          master.browser.close();
+        }
+      } finally {
+        await stop(bg.child);
+      }
+    } else if (mode === 'lg') {
       const { gpu } = await browser.send('SystemInfo.getInfo');
       console.log(gpu.auxAttributes.glRenderer);
       for (const run of (process.argv[3] ?? '1').split(',')) {

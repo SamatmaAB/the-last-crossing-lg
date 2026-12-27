@@ -62,9 +62,17 @@ func _run() -> void:
 			game.presses.append("confirm")
 			await physics_frame
 			check(game._choosing(), "resume preserves pending choice")
-			game.presses.append("fury")
+			var hud := game.get_node("HUD")
+			check(hud.is_processing(), "choice pulses while the simulation is frozen")
+			var origin: Vector2 = hud.size * .5
+			check(hud._choice_at(origin) == 0, "Fury covers the centre")
+			check(hud._choice_at(origin + Vector2.DOWN*98*float(hud.unit)) == 1, "Grace hit area")
+			check(hud._choice_at(origin - Vector2.DOWN*70*float(hud.unit)) == -1, "title is not a button")
+			check(game.KEYS[KEY_KP_1] == "fury" and game.KEYS[KEY_KP_2] == "grace", "numpad choices")
+			hud.blessing.emit("fury")
 			await physics_frame
 			check(game.talent == "fury" and game.terrain.gates[0].collision_layer == 0, "blessing opens bridge")
+			check(not game.get_node("HUD").is_processing(), "stop pulse on choice")
 			game.presses.append("grace")
 		var goal := Vector3(34, 0, 0)
 		var distance := INF

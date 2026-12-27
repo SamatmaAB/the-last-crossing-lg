@@ -17,6 +17,7 @@
     "coverage": "vitest run --coverage",
     "check-types": "tsc --project jsconfig.json",
     "import:godot": "node scripts/build-godot.mjs --import-only",
+    "test:keyboard": "node scripts/test-godot-browser.mjs keyboard",
     "test:browser": "node scripts/test-godot-browser.mjs lg",
     "sdk:check": "node scripts/check-sdk.mjs"
   },

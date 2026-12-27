@@ -2,7 +2,7 @@
 
 ## Upgrade from the initial split
 
-The game originally used SDK eb1f3bf. The current [runtime lock](../sdk.lock.json) pins f05de017c92e7381840e4e41e7bcf7fe53e9ac7e after the first alignment revision 5b58aa9. Run npm run sdk:check, then npm run build:godot before starting a fresh session. Use the same export and host for all panels. The installer now also supplies scripts/desktop-layout.mjs. No network schema or save conversion is required.
+The game originally used SDK eb1f3bf. The current [runtime lock](../sdk.lock.json) pins 85fce0378825569d860ee23c127d8d0769a1b28d after the first alignment revision 5b58aa9. Run npm run sdk:check, then npm run build:godot before starting a fresh session. Use the same export and host for all panels. The installer now also supplies scripts/desktop-layout.mjs. No network schema or save conversion is required.
 
 ## Display behavior
 
@@ -11,6 +11,12 @@ The old keyboard launcher let each view infer a world width from its own browser
 Windows keyboard mode uses an isolated Chrome profile, reads the primary work area and gives each window an equal rectangle. The SDK helper measures the frame around the app content and clips the extra border. With 1920 × 1008 usable pixels, five views fit at 384 × 1008. Use Alt+F4 for individual windows, or append --windowed for standard frame controls. On other platforms use the framed layout. If Windows blocks the helper or placement is overridden, use the framed option and align the windows manually.
 
 All displays draw the same menu and status gradients. Only the middle panel draws text, buttons, health, reticle and objectives. This prevents a dark rectangle ending at a join. The master continues to own input and the campaign.
+
+## Three adjustable windows on Windows
+
+Run `npm run launch:lg -- 3 --keyboard --windowed`. The launcher sets up three views in a private Chrome profile and a separate headless master. For a 1920 × 1008 work area, each visible frame gets 640 pixels across. The shared camera slice is 640 × 954 and the backing buffer is 480 × 716. The browser fills small differences in frame size, including the measured 636 × 975 content area. Large aspect changes preserve the slice and add padding.
+
+Each display prepares selected materials behind an opaque loading card during the initial menu. The hidden master skips environment construction, visual crates and the sound bank. Physics and collisions stay active on the master. A display joining a live encounter skips the menu preparation. The local presentation delay defaults to 55 ms. Set LG_DELAY before launch to restore 85 ms if frames arrive late.
 
 ## Five adjustable windows on Windows
 
@@ -22,7 +28,9 @@ Each display skips animation work for enemies outside its horizontal camera slic
 
 ## Bridge progression
 
-When the last guard is removed, stage 1 with an empty talent means a decision is pending. The authoritative simulation stops movement and freezes movable objects. Snapshots continue. The objective remains Choose a blessing through a display reload or pause and resume. Choose Fury with 1 or Grace with 2. The choice opens the collision gate and its visual counterpart. Shrine retries keep the selected talent. A full restart clears it.
+When the last guard is removed, stage 1 with an empty talent means a decision is pending. The authoritative simulation stops movement and freezes movable objects. Snapshots continue. The objective remains Choose a blessing through a display reload or pause and resume. All views dim together. The centre card shows Combat Paused and pulses on a separate HUD clock. Choose Fury with 1 or Grace with 2 on either keyboard number set. In keyboard mode the two rows are also clickable. An authenticated, focused display forwards the click through the keyboard seat. A spectator can read the choice and must use the controller. The card disappears after the master publishes the choice. The choice opens the collision gate and its visual counterpart. Shrine retries keep the selected talent. A full restart clears it.
+
+![The centre display after reload, showing the Combat Paused card and both blessing buttons](blessing-rejoin.png)
 
 ## Regression checks
 

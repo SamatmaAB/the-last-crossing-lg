@@ -6,7 +6,7 @@ const Actor := preload("res://pass/actor.gd")
 const Batch := preload("res://crossing/mesh_batch.gd")
 const KEYS := {KEY_J:"light", KEY_K:"heavy", KEY_SPACE:"dodge", KEY_SHIFT:"block",
 	KEY_L:"sprint", KEY_ENTER:"confirm", KEY_ESCAPE:"pause", KEY_R:"restart",
-	KEY_1:"fury", KEY_2:"grace", KEY_E:"heal", KEY_F:"view", KEY_Q:"reverse",
+	KEY_1:"fury", KEY_2:"grace", KEY_KP_1:"fury", KEY_KP_2:"grace", KEY_E:"heal", KEY_F:"view", KEY_Q:"reverse",
 	KEY_Z:"turn_left", KEY_X:"turn_right"}
 
 var hero: Actor
@@ -38,6 +38,7 @@ var held := []
 var lg := preload("res://addons/liquid_galaxy/lg_manager.gd").new()
 var ai_usec := 0
 var limit_displays := false
+var warmup := 0
 
 
 func _ready() -> void:
@@ -47,6 +48,8 @@ func _ready() -> void:
 	if background:
 		get_viewport().disable_3d = true
 		$HUD.hide()
+	else:
+		$Fortress.build()
 	lg.scenes.assign(["lookout", "courtyard", "bridge", "ending"])
 	lg.register_camera($Camera, self)
 	for kind in Actor.STATS:
@@ -55,9 +58,12 @@ func _ready() -> void:
 	lg.register_prefab("crate", _crate)
 	sparks = Batch.new(self, BoxMesh.new(), Art.paint("#ffdb9f", true),
 		AABB(Vector3(-40, -4, -12), Vector3(80, 12, 24)))
-	sounds = sound_bank()
-	sounds.cross = sounds.light
-	sounds.finish = sounds.heavy
+	$HUD.can_choose = lg.role != "display" or (lg.bridge and lg.bridge.keyboardPanel)
+	$HUD.blessing.connect(_blessing)
+	if not background:
+		sounds = sound_bank()
+		sounds.cross = sounds.light
+		sounds.finish = sounds.heavy
 	if lg.role == "display":
 		limit_displays = lg.rig.screens >= 5 and lg.rig.screenWidth <= 512
 		if limit_displays and lg.bridge.quality == "low":
@@ -72,6 +78,14 @@ func _ready() -> void:
 	$HUD.confirm.connect(func(): presses.append("confirm"))
 	_reset(false)
 	lg.begin_scene("lookout")
+
+
+func _blessing(choice: String) -> void:
+	if lg.role == "display":
+		if lg.bridge and lg.bridge.keyboardPanel:
+			lg.bridge.pressAction(choice)
+	elif phase == "play" and _choosing():
+		presses.append(choice)
 
 
 func _knight(kind: String) -> Node3D:
@@ -120,7 +134,8 @@ func _reset(retry: bool) -> void:
 		crate.collision_mask = 1 | 2 | 8
 		crate.linear_damp = 1.5
 		Terrain.shape(crate, Vector3.ONE, Vector3.ZERO)
-		$Fortress.crate(crate)
+		if not background:
+			$Fortress.crate(crate)
 		world.add_child(crate)
 		lg.register_entity("crate_" + str(x), "crate", crate)
 	_camera(true)
@@ -349,7 +364,37 @@ func _effect(kind: String, point: Vector3, time: float) -> void:
 		effects.append([point, time])
 
 
+# WebGL compiles new material variants on their first draw. Cover a handful
+# of local preview frames before showing the menu. Never delay a live rejoin.
+func _prepare_display(info: Dictionary) -> bool:
+	const STOPS := [-29., -24., -13., -7., 18.]
+	if warmup > STOPS.size():
+		return false
+	if info.phase != "menu" or warmup == STOPS.size():
+		warmup = STOPS.size() + 1
+		$HUD.preparing = false
+		$HUD.queue_redraw()
+		return false
+	$HUD.preparing = true
+	$HUD.present(info)
+	$Fortress.present(info,lg.bridge.quality)
+	var bounds := preload("res://addons/liquid_galaxy/projection.gd").tile_bounds(lg.rig)
+	var offset := Vector3(0, 2.46, 5.12)
+	var target := Vector3(STOPS[warmup] - bounds.get_center().x * offset.length(),1.24,0.)
+	$Camera.position = target + offset
+	$Camera.look_at(target)
+	for actor in lg.replicas.values():
+		if actor is Actor.Knight and actor.kind != "player":
+			actor.visible = true
+			actor.vitality.visible = true
+			actor.warning.visible = true
+	warmup += 1
+	return true
+
+
 func _present(info: Dictionary) -> void:
+	if lg.role == "display" and _prepare_display(info):
+		return
 	var avatar = lg.replicas.get("player") if lg.role == "display" else hero.model
 	lg.set_clip_near(.065 if info.pov else 1.)
 	if lg.debug:

@@ -7,7 +7,8 @@ var gates := []
 var lamps := []
 var ground: ShaderMaterial
 var motes: ShaderMaterial
-var sun := DirectionalLight3D.new()
+var sun: DirectionalLight3D
+var last_clock := -1.0
 var detail: Array[Node3D] = []
 var quality := ""
 
@@ -27,7 +28,8 @@ func _stone(floor_surface: bool) -> ShaderMaterial:
 	return mat
 
 
-func _ready() -> void:
+func build() -> void:
+	sun = DirectionalLight3D.new()
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	var panorama := ShaderMaterial.new()
@@ -123,13 +125,18 @@ func _batch(mesh: Mesh, items: Array, offset: Transform3D) -> MultiMeshInstance3
 func present(info: Dictionary, preset: String) -> void:
 	if preset != quality:
 		quality = preset
+		last_clock = -1.
 		for item in detail:
 			item.visible = quality != "low"
 		sun.shadow_enabled = quality == "high"
 		get_viewport().mesh_lod_threshold = 3.5 if quality == "low" else (1.0 if quality == "high" else 2.0)
 	gates[0].position.y = 4.8 if info.stage >= 1 and info.talent != "" else -.9
 	gates[1].position.y = 4.8 if info.stage == 3 else -.9
+	if last_clock == info.time:
+		return
+	last_clock = info.time
 	ground.set_shader_parameter("clock",info.time)
-	motes.set_shader_parameter("clock",info.time)
+	if quality != "low":
+		motes.set_shader_parameter("clock",info.time)
 	for flame in lamps:
 		flame.scale.y = .33 + .065*sin(info.time*16.+flame.position.x)
